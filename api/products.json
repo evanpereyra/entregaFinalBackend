@@ -1,0 +1,58 @@
+[
+  {
+    "id": 1,
+    "title": "Camiseta Deportiva",
+    "description": "Camiseta de algodón, ideal para entrenamiento",
+    "code": "CD1001",
+    "price": 1999.99,
+    "status": true,
+    "stock": 50,
+    "category": "Ropa Deportiva",
+    "thumbnails": [
+      "images/camiseta1.jpg",
+      "images/camiseta2.jpg"
+    ]
+  },
+  {
+    "id": 2,
+    "title": "Zapatillas Running",
+    "description": "Zapatillas ligeras y cómodas para correr",
+    "code": "ZR2001",
+    "price": 7499.5,
+    "status": true,
+    "stock": 30,
+    "category": "Calzado",
+    "thumbnails": [
+      "images/zapatilla1.jpg",
+      "images/zapatilla2.jpg"
+    ]
+  },
+  {
+    "id": 3,
+    "title": "Botella de Agua",
+    "description": "Botella de acero inoxidable de 500ml",
+    "code": "BA3001",
+    "price": 999,
+    "status": true,
+    "stock": 0,
+    "category": "Accesorios",
+    "thumbnails": [
+      "images/botella1.jpg",
+      "images/botella3.jpg"
+    ]
+  },
+  {
+    "title": "Producto de Prueba",
+    "description": "Este es un producto de ejemplo para realizar pruebas de persistencia",
+    "code": "PRB-001",
+    "price": 1234.56,
+    "status": true,
+    "stock": 10,
+    "category": "Testing",
+    "thumbnails": [
+      "images/prueba1.jpg",
+      "images/prueba2.jpg"
+    ],
+    "id": 4
+  }
+]
