@@ -7,6 +7,40 @@ const pm = new ProductManagerMongo();
 
 router.get("/", async (req, res)=>{
     try {
+        // Si hay parámetros de paginación, usar paginación
+        if (req.query.page || req.query.limit) {
+            const options = {
+                page: req.query.page || 1,
+                limit: req.query.limit || 10,
+                sort: req.query.sort || null,
+                query: {}
+            };
+
+            // Filtros opcionales
+            if (req.query.category) {
+                options.query.category = req.query.category;
+            }
+            if (req.query.status !== undefined) {
+                options.query.status = req.query.status === 'true';
+            }
+
+            const result = await pm.getProductsPaginated(options);
+            
+            return res.json({
+                status: 'success',
+                payload: result.docs,
+                totalPages: result.totalPages,
+                prevPage: result.prevPage,
+                nextPage: result.nextPage,
+                page: result.page,
+                hasPrevPage: result.hasPrevPage,
+                hasNextPage: result.hasNextPage,
+                prevLink: result.hasPrevPage ? `/api/products?page=${result.prevPage}&limit=${options.limit}` : null,
+                nextLink: result.hasNextPage ? `/api/products?page=${result.nextPage}&limit=${options.limit}` : null
+            });
+        }
+
+        // Sin paginación (comportamiento original)
         const products = await pm.getProducts();
         if (!products || products.length === 0) {
             return res.status(404).json({

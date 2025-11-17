@@ -11,6 +11,29 @@ class ProductManagerMongo {
         }
     }
 
+    async getProductsPaginated(options = {}) {
+        try {
+            const {
+                page = 1,
+                limit = 10,
+                sort = null,
+                query = {}
+            } = options;
+
+            const paginationOptions = {
+                page: parseInt(page),
+                limit: parseInt(limit),
+                sort: sort || { createdAt: -1 }
+            };
+
+            const result = await Product.paginate(query, paginationOptions);
+            return result;
+        } catch (error) {
+            console.error('Error al obtener productos paginados:', error);
+            throw error;
+        }
+    }
+
     async addProducto(producto) {
         try {
             // Validar campos obligatorios

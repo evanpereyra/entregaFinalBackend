@@ -1,0 +1,146 @@
+<div style="max-width: 1200px; margin: 0 auto; padding: 20px;">
+    <h1>Agregar Productos al Carrito</h1>
+    <hr>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+        <!-- Lista de Productos -->
+        <div>
+            <h2>Productos Disponibles</h2>
+            <div id="productsList" style="display: grid; gap: 15px;">
+                {{#each products}}
+                <div style="border: 1px solid #ddd; border-radius: 8px; padding: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                    {{#if thumbnails}}
+                    {{#if thumbnails.length}}
+                    <img src="{{thumbnails.[0]}}" alt="{{title}}" style="width: 100%; height: 150px; object-fit: cover; border-radius: 4px; margin-bottom: 10px;">
+                    {{/if}}
+                    {{/if}}
+                    <h3 style="margin-top: 0;">{{title}}</h3>
+                    <p><strong>Precio:</strong> ${{price}}</p>
+                    <p><strong>Stock:</strong> {{stock}}</p>
+                    <p><strong>Categoría:</strong> {{category}}</p>
+                    <button onclick="addToCart('{{_id}}', '{{title}}', {{price}})" 
+                            style="padding: 8px 16px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; width: 100%;">
+                        Agregar al Carrito
+                    </button>
+                </div>
+                {{else}}
+                <p>No hay productos disponibles</p>
+                {{/each}}
+            </div>
+        </div>
+
+        <!-- Carrito -->
+        <div>
+            <h2>Carrito</h2>
+            <div id="cartItems" style="border: 1px solid #ddd; border-radius: 8px; padding: 15px; min-height: 200px; background-color: #f9f9f9;">
+                <p id="emptyCart" style="text-align: center; color: #666;">El carrito está vacío</p>
+            </div>
+            <div style="margin-top: 15px;">
+                <p><strong>Total: $<span id="cartTotal">0</span></strong></p>
+                <button onclick="createCart()" 
+                        style="padding: 10px 20px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; width: 100%;">
+                    Crear Carrito
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let cartItems = [];
+    let currentCartId = null;
+
+    function addToCart(productId, title, price) {
+        const existingItem = cartItems.find(item => item.productId === productId);
+        
+        if (existingItem) {
+            existingItem.quantity += 1;
+        } else {
+            cartItems.push({
+                productId: productId,
+                title: title,
+                price: price,
+                quantity: 1
+            });
+        }
+        
+        updateCartDisplay();
+    }
+
+    function removeFromCart(productId) {
+        cartItems = cartItems.filter(item => item.productId !== productId);
+        updateCartDisplay();
+    }
+
+    function updateCartDisplay() {
+        const cartItemsDiv = document.getElementById('cartItems');
+        const emptyCart = document.getElementById('emptyCart');
+        const cartTotal = document.getElementById('cartTotal');
+        
+        if (cartItems.length === 0) {
+            emptyCart.style.display = 'block';
+            cartItemsDiv.innerHTML = '<p id="emptyCart" style="text-align: center; color: #666;">El carrito está vacío</p>';
+            cartTotal.textContent = '0';
+            return;
+        }
+        
+        emptyCart.style.display = 'none';
+        
+        let total = 0;
+        let html = '';
+        
+        cartItems.forEach(item => {
+            const itemTotal = item.price * item.quantity;
+            total += itemTotal;
+            html += `
+                <div style="border-bottom: 1px solid #ddd; padding: 10px 0;">
+                    <p style="margin: 5px 0;"><strong>${item.title}</strong></p>
+                    <p style="margin: 5px 0;">Cantidad: ${item.quantity} x $${item.price} = $${itemTotal.toFixed(2)}</p>
+                    <button onclick="removeFromCart('${item.productId}')" 
+                            style="padding: 5px 10px; background-color: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px;">
+                        Eliminar
+                    </button>
+                </div>
+            `;
+        });
+        
+        cartItemsDiv.innerHTML = html;
+        cartTotal.textContent = total.toFixed(2);
+    }
+
+    async function createCart() {
+        if (cartItems.length === 0) {
+            alert('El carrito está vacío');
+            return;
+        }
+
+        try {
+            const products = cartItems.map(item => ({
+                product: item.productId,
+                quantity: item.quantity
+            }));
+
+            const response = await fetch('/api/carts', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(products)
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                currentCartId = data.data._id;
+                alert('Carrito creado exitosamente! ID: ' + currentCartId);
+                cartItems = [];
+                updateCartDisplay();
+            } else {
+                alert('Error: ' + (data.message || 'No se pudo crear el carrito'));
+            }
+        } catch (error) {
+            alert('Error al crear el carrito: ' + error.message);
+        }
+    }
+</script>
+

@@ -72,6 +72,16 @@ app.get('/realtimeproducts', async (req, res)=>{
     }
 })
 
+app.get('/cart', async (req, res) => {
+    try {
+        const products = await pm.getProducts();
+        res.render('cart', { products: toPlainObject(products) || [] });
+    } catch (error) {
+        console.error('Error al obtener productos:', error);
+        res.render('cart', { products: [] });
+    }
+})
+
 // WebSocket connection
 io.on('connection', async (socket) => {
     console.log('Cliente conectado');
