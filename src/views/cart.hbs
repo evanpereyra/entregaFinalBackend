@@ -78,13 +78,14 @@
         const cartTotal = document.getElementById('cartTotal');
         
         if (cartItems.length === 0) {
-            emptyCart.style.display = 'block';
+           // emptyCart.style.display = 'block';
+         //   emptyCart.style.display = 'none'
             cartItemsDiv.innerHTML = '<p id="emptyCart" style="text-align: center; color: #666;">El carrito está vacío</p>';
             cartTotal.textContent = '0';
             return;
         }
         
-        emptyCart.style.display = 'none';
+      //  emptyCart.style.display = 'none';
         
         let total = 0;
         let html = '';
